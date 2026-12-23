@@ -11,7 +11,7 @@ git worktree add --detach "$W" -q
   git checkout --orphan gh-pages-tmp -q
   git rm -rq --cached .
   find . -mindepth 1 -maxdepth 1 ! -name .git ! -name app -exec rm -rf {} +
-  mv app/index.html app/data.js app/precalcul.js app/vendor app/README.md .
+  mv app/index.html app/apercu.jpg app/data.js app/precalcul.js app/vendor app/README.md .
   rm -rf app
   touch .nojekyll
   git add -A
