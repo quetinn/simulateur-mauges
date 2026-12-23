@@ -1,4 +1,4 @@
-// captures.mjs — Captures Playwright de app/index.html ouvert en file:// (docs/07 §5).
+// captures.mjs — Captures Playwright de app/index.html ouvert en file://.
 // Usage : node app/scripts/captures.mjs <dossier> [--reseau] [--projection] [--vues elu,demo,expert]
 //   <dossier>     sous-dossier de app/captures/ (ex. avant, apres-t1)
 //   --reseau      laisse passer Internet ; par défaut toute requête http(s) est bloquée (test « Wi-Fi coupé »)
