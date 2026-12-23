@@ -1,32 +1,44 @@
-# Simulateur ENR — Mauges Communauté
+# Jusqu'où développer le solaire et l'éolien ? Le cas des Mauges
 
-**Application en ligne : https://quetinn.github.io/simulateur-mauges/** (hors ligne : ouvrir `app/index.html` par double-clic ; voir `app/README.md`).
+**Ouvrir le simulateur : https://quetinn.github.io/simulateur-mauges/**
 
-Dossier de conception du simulateur du Projet 2 « Intégration des ENR » (ESIEE Paris, Smart Grids, 2026).
+![Accueil du simulateur](app/apercu.jpg)
 
+Ce simulateur rejoue cinq années (2021 à 2025) de production et de consommation d'électricité de Mauges Communauté,
+heure par heure. On y règle le solaire, l'éolien, les ballons d'eau chaude, la recharge des véhicules électriques et
+la batterie, et on voit ce que deviennent la part couverte localement, les surplus et l'énergie perdue.
+
+**Ce qu'on en retient.** L'éolien et le solaire se complètent. Avec 50 % d'éolien et 25 % de solaire en plus, et les
+ballons d'eau chaude chauffés à midi, le taux de couverture (heure par heure) passe de 42 % à 55 % en moyenne sur les
+cinq années, sans batterie, et l'énergie perdue reste sous 5 % chaque année.
+
+**Cadre.** Projet réalisé à trois pour le cours Smart Grids de l'ESIEE Paris, automne 2026, animé par deux ingénieurs
+de Sopra Steria. Le simulateur a été développé avec l'aide de Claude.
+
+**Limites.** C'est un exercice de cours. Le volume de consommation est mesuré, mais sa forme horaire est reconstituée
+à partir de données régionales. La production est calée sur le parc local. La vue Expert détaille la méthode, les
+hypothèses et leurs sources.
+
+## Contenu du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `app/` | L'application : du HTML et du JavaScript sans dépendance à installer. Elle s'ouvre aussi hors ligne, en double-cliquant sur `app/index.html`. Détails dans [`app/README.md`](app/README.md). |
+| `public/data/` | Données : séries horaires par année, communes, postes sources, paramètres et résultats précalculés |
+| `reference-js/` | Version de référence du moteur de calcul en JavaScript |
+| `tests/` | 135 cas de référence issus du modèle Python, et le contrôle qui les rejoue |
+| `maquette/` | Première maquette, qui sert de référence pour vérifier que le moteur n'a pas changé |
+
+Les scripts Python de préparation des données ne sont pas dans ce dépôt.
+
+## Vérifier et publier
+
+```bash
+node tests/parite_app.mjs          # doit afficher 135/135 et PARITÉ : OK
+sh app/scripts/publier_pages.sh    # met le site à jour (branche gh-pages)
 ```
-simulateur/
-├── CLAUDE.md                 instructions permanentes pour Claude Code
-├── docs/                     architecture, spécifications, design system, plan, décisions
-├── public/data/              paquet de données exporté par donnees/scripts/14_export_simulateur.py (ne pas éditer)
-│   ├── meta.json             schéma des paramètres, constantes, préréglages, colonnes des .bin
-│   ├── annee_2021…2025.bin   séries horaires Float32 (8 colonnes × 8 760/8 784 h)
-│   ├── geo.json              communes (contours simplifiés) + postes sources (Caparéseau)
-│   └── precalcul.json        grille des trajectoires + tornade (résultats Python)
-├── tests/
-│   ├── golden.json           135 cas de référence (27 configurations × 5 années)
-│   └── golden_series_2022_14j.json   séries horaires de référence (débogage du portage)
-├── reference-js/             portage JS du moteur, validé : `node test_golden.mjs`
-└── maquette/maquette.html    maquette fonctionnelle (moteur réel, année 2022 embarquée)
-```
 
-## Démarrer avec Claude Code
-1. Créer un dépôt GitHub `simulateur-mauges` et y copier ce dossier.
-2. Ouvrir Claude Code à la racine et lui demander : « Lis CLAUDE.md et docs/, puis exécute la phase 0 de
-   docs/05_PLAN_IMPLEMENTATION.md ». Enchaîner les phases une par une, en vérifiant les critères d'acceptation.
-3. Après toute modification des données ou des hypothèses côté Python : relancer
-   `python donnees/scripts/14_export_simulateur.py`, puis `npm run test` (les golden doivent rester verts).
+## Sources
 
-## État au 13/10/2026
-- Moteur de référence Python : `donnees/scripts/moteur_ref.py` (reproduit `04_simulation.py` à 4·10⁻⁵).
-- Portage JS : 135/135 cas golden à 8·10⁻¹⁴ près ; 6-7 ms par année simulée (Node 22). Données et golden régénérés le 21/10/2026 (audit : O&M en €/kW/an, tolérance du seuil de vigilance).
+ODRÉ, Enedis, RTE Eco2Mix, Météo-France, INSEE, Caparéseau, IGN. Économie : NREL ATB 2025, RTE, CRE.
+Fond de carte : Esri et contributeurs OpenStreetMap.

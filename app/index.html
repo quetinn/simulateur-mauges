@@ -2,7 +2,18 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulateur ENR Mauges</title>
+<title>Jusqu'où développer le solaire et l'éolien ? Simulateur des Mauges</title>
+<meta name="description" content="Un territoire de l'ouest de la France, cinq années de données heure par heure : testez l'éolien, le solaire, les ballons d'eau chaude et la batterie.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Jusqu'où développer le solaire et l'éolien ?">
+<meta property="og:description" content="Un territoire de l'ouest de la France, cinq années de données heure par heure : testez l'éolien, le solaire, les ballons d'eau chaude et la batterie.">
+<meta property="og:url" content="https://quetinn.github.io/simulateur-mauges/">
+<meta property="og:image" content="https://quetinn.github.io/simulateur-mauges/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Accueil du simulateur : la question posée, le résultat principal et les réglages">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Tout est local (vendor/) : l'application fonctionne hors ligne ; seules les tuiles du fond de carte viennent d'Internet. -->
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -74,7 +85,8 @@ body.demo-on .map{height:clamp(280px,calc(100vh - 400px),440px)}
   .bottom-controls{gap:8px;padding:6px 8px}
   .bottom-controls .tabs button{padding:5px 8px;font-size:13px}
   .bottom-controls .year-pick{gap:5px}
-  .bottom-controls .label{font-size:11px}
+  .bottom-controls .tabs button{white-space:nowrap}
+  .bottom-controls .year-pick .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .bottom-controls select{max-width:94px}}
 select{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:6px 8px}
 .iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:6px 10px;cursor:pointer;font-weight:700}
@@ -218,8 +230,8 @@ svg .lbl{font-family:var(--f-body);font-size:11.5px;fill:var(--ink-2)}
 .commune-lbl .cd{display:block;font-weight:400;font-size:10.5px;color:var(--ink-2)}
 /* barre latérale repliable : elle pousse le contenu, elle ne le recouvre pas */
 .grid{transition:grid-template-columns .25s ease}
-.rail-tools{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;position:sticky;top:12px;z-index:10;align-self:start}
-.rail-tools button{border:1px solid var(--line);background:var(--panel);color:var(--ink-2);width:28px;height:28px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.rail-tools{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;align-self:start}
+.rail-tools button{border:1px solid var(--line);background:var(--panel);color:var(--ink-2);min-height:30px;font-size:13px;font-weight:700;gap:6px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 10px}
 /* « Réglages » : chevron ; « Affichage » : œil (même icône que pour masquer un indicateur), état ouvert = bouton foncé */
 #menu-toggle[aria-expanded="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .rail-tools button:hover{background:var(--line-2);color:var(--ink)}
@@ -267,6 +279,25 @@ th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--in
 td.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .tbl{overflow-x:auto}
 .foot{margin-top:28px;color:var(--ink-3);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 18px}
+/* bandeau de retour vers le portfolio (commun aux outils), non collant */
+.bandeau-nq{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .5rem;margin:-8px -24px 0;padding:.3rem .75rem;font-size:13px;line-height:1.5;background:#14222B;color:#D6DFDA}
+.bandeau-nq a{color:#fff;font-weight:700}
+@media print{.bandeau-nq{display:none}}
+/* introduction (vue Simulateur) : question, résultat principal, cadre */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 36px;align-items:center;margin-top:16px;padding:18px 22px;border-left:3px solid var(--bocage)}
+.intro p{margin:0;max-width:74ch}
+.intro .lead{font-size:17px}
+.intro .cadre{margin-top:8px;font-size:13.5px;color:var(--ink-2)}
+.intro-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.intro-act .iconbtn{padding:8px 14px}
+.intro-act .go{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.intro-res{display:flex;flex-direction:column;gap:4px;max-width:270px}
+.intro-res .v{font-family:var(--f-display);font-stretch:87.5%;font-weight:700;font-size:clamp(34px,3.6vw,46px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.intro-res .v i{font-style:normal;color:var(--ink-3);font-weight:400}
+.intro-res .r{font-size:12.5px;color:var(--ink-2)}
+@media (max-width:900px){.intro{grid-template-columns:minmax(0,1fr);padding:16px}.intro-res{max-width:none;order:-1}}
+/* le mode projection sert à l'oral : son bouton n'apparaît pas à l'accueil (la touche P reste active) */
+body:not(.vue-expert):not(.demo-on):not(.projection) .proj-btn{display:none}
 /* démo */
 body:not(.demo-on) .demo-only{display:none!important}
 .ds-bar{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 22px;align-items:center;background:var(--ink);color:var(--panel);border-radius:0 0 4px 4px;padding:14px 18px}
@@ -313,12 +344,13 @@ body.projection .commune-lbl .cl{font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+<div class="bandeau-nq">Présenté par Noé Quetin<span aria-hidden="true">·</span><a href="https://quetinn.github.io/">Voir le portfolio →</a></div>
 <div class="wrap">
 <header>
-  <div class="brand"><h1>Mauges Communauté : <span>jusqu'où développer le solaire et l'éolien ?</span></h1></div>
+  <div class="brand"><h1>Mauges Communauté : <span>jusqu'où développer le solaire et l'éolien ?</span></h1></div>
   <div class="tabs" role="tablist" aria-label="Vue">
-    <button role="tab" id="t-elu" aria-selected="true">Élu</button>
-    <button role="tab" id="t-demo" aria-selected="false">Démo</button>
+    <button role="tab" id="t-elu" aria-selected="true">Simulateur</button>
+    <button role="tab" id="t-demo" aria-selected="false">En 5 étapes</button>
     <button role="tab" id="t-expert" aria-selected="false">Expert</button>
   </div>
   <div class="hdr-right">
@@ -329,14 +361,21 @@ body.projection .commune-lbl .cl{font-size:13px}
     </div>
   </div>
 </header>
+<section class="panel intro" id="intro" aria-label="En bref">
+  <div>
+    <p class="lead" id="intro-txt"></p>
+    <p class="cadre">Projet réalisé à trois pour le cours Smart Grids de l'ESIEE Paris (automne 2026), animé par deux ingénieurs de Sopra Steria. Les courbes horaires sont reconstituées à partir de données publiques, pas mesurées.</p>
+    <div class="intro-act"><button type="button" class="iconbtn go" id="intro-demo">Comprendre en 5 étapes</button><button type="button" class="iconbtn" id="intro-reco">Afficher ce scénario</button></div>
+  </div>
+  <div class="intro-res"><span class="label">Taux de couverture (heure par heure)</span><div class="v" id="intro-v"></div><span class="r" id="intro-r"></span></div>
+</section>
 
 <div class="grid">
 <div class="rail-tools" aria-label="Ouvrir ou replier les barres latérales">
-  <button type="button" id="side-toggle" aria-expanded="true" aria-controls="side" aria-label="Replier les réglages" title="Replier les réglages"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="side-chevron" d="M10 3L5 8l5 5"/></svg></button>
-  <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="disp" aria-label="Afficher les éléments" title="Afficher les éléments"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-5 7-5 7 5 7 5-2.6 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/><path id="menu-chevron" d="M0 0" hidden/></svg></button>
+  <button type="button" id="side-toggle" aria-expanded="true" aria-controls="side" aria-label="Replier les réglages" title="Replier les réglages"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="side-chevron" d="M10 3L5 8l5 5"/></svg>Réglages</button>
+  <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="disp" aria-label="Afficher les éléments" title="Afficher les éléments"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-5 7-5 7 5 7 5-2.6 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/><path id="menu-chevron" d="M0 0" hidden/></svg>Affichage</button>
 </div>
 <aside id="side" aria-label="Réglages du simulateur">
-  <div class="side-h"><span class="label">Réglages</span></div>
   <section class="panel" aria-label="Scénarios">
     <span class="label">Scénarios</span>
     <select id="presets" aria-label="Choisir un scénario"></select>
@@ -482,21 +521,20 @@ body.projection .commune-lbl .cl{font-size:13px}
 </main>
 </div>
 <aside id="disp" class="rside" aria-label="Éléments affichés">
-  <div class="side-h"><span class="label">Affichage</span></div>
   <section class="panel dpanel"><p class="note">Cochez les éléments à afficher sur la page.</p>
     <div id="menu-body"></div>
     <div class="df"><button class="iconbtn" id="menu-all">Tout afficher</button><button class="iconbtn" id="menu-none">Tout masquer</button></div></section>
 </aside>
 </div>
 <div class="foot">
-  <span>Outil pédagogique — projet étudiant ESIEE Paris, 2026. Moteur de calcul validé sur 135 cas de référence (Python ↔ JavaScript), données horaires 2021-2025 embarquées, fonctionne hors ligne.</span>
+  <span>Outil pédagogique : projet de cours réalisé à trois, ESIEE Paris, 2026, développé avec l'aide de Claude. Moteur de calcul validé sur 135 cas de référence (Python ↔ JavaScript), données horaires 2021-2025 embarquées, fonctionne hors ligne.</span>
   <span>Sources : ODRÉ, Enedis, RTE Eco2Mix, Météo-France, INSEE, Caparéseau. Économie : NREL 2025, RTE, CRE (Projet 6 en sensibilité).</span>
   <span>Fond de carte : Esri / OpenStreetMap contributeurs (sélecteur sur la carte), via Leaflet. Contours des communes : IGN/INSEE.</span>
 </div>
 <nav class="bottom-controls" id="bottom-controls" aria-label="Commandes de navigation et année météo (rappel)" hidden inert>
   <div class="tabs" role="tablist" aria-label="Vue">
-    <button role="tab" id="tb-elu" aria-selected="true">Élu</button>
-    <button role="tab" id="tb-demo" aria-selected="false">Démo</button>
+    <button role="tab" id="tb-elu" aria-selected="true">Simulateur</button>
+    <button role="tab" id="tb-demo" aria-selected="false">En 5 étapes</button>
     <button role="tab" id="tb-expert" aria-selected="false">Expert</button>
   </div>
   <div class="year-pick">
@@ -707,14 +745,14 @@ function moyenneAnnees(all, base) {
   r.conforme = all.every(x => x.conforme); return r;
 }
 const chips = $("presets");
-const PRESET_IDS = ["A", "B", "C", "B_batterie", "C_batterie", "reco_sobre", "reco_batterie", "2035_reference"];
-const PRESET_COURT = { A: "A · parc actuel", B: "B · solaire ×2", C: "C · solaire ×3, éolien ×1,5", B_batterie: "B + batterie", C_batterie: "C + batterie", reco_sobre: "Recommandé (sans stockage)", reco_batterie: "Recommandé + batterie", "2035_reference": "2035 électrifié" };
+const PRESET_IDS = ["A", "reco_sobre", "reco_batterie", "B", "C", "B_batterie", "C_batterie", "2035_reference"];
+const PRESET_COURT = { A: "Parc actuel", B: "Solaire ×2", C: "Solaire ×3, éolien ×1,5", B_batterie: "Solaire ×2 + batterie", C_batterie: "Solaire ×3, éolien ×1,5 + batterie", reco_sobre: "Recommandé (sans batterie)", reco_batterie: "Recommandé + batterie", "2035_reference": "2035 électrifié" };
 for (const id of PRESET_IDS) if (PRESETS[id]) { const o = document.createElement("option"); o.value = id; o.textContent = PRESET_COURT[id]; chips.append(o); }
 { const o = document.createElement("option"); o.value = ""; o.textContent = "Personnalisé (réglages modifiés)"; o.disabled = true; chips.append(o); }
 chips.onchange = () => { if (chips.value) appliquerPreset(chips.value); };
 function appliquerPreset(id) { P = { ...DEF, annee: P.annee, ...PRESETS[id].p }; presetActif = id; trajSuit = true; syncControls(); render(); }
 function ticks(el, max, marks) { el.innerHTML = marks.map(([v, t]) => `<span style="left:calc(${v / max * 100}% + ${8 - 16 * v / max}px)">${t}</span>`).join(""); }
-ticks($("tk-pv"), 4, [[1, "A"], [2, "B"], [3, "C"]]); ticks($("tk-eol"), 3, [[1, "A·B"], [1.5, "C"]]);
+ticks($("tk-pv"), 4, [[1, "×1"], [2, "×2"], [3, "×3"]]); ticks($("tk-eol"), 3, [[1, "×1"], [1.5, "×1,5"], [2, "×2"]]);
 const num = (id, key) => { const el = $(id); el.oninput = () => { P[key] = +el.value; presetActif = null; syncControls(); render(); }; };
 num("m_pv", "m_pv"); num("m_eol", "m_eol"); num("bat_puissance", "bat_puissance"); num("ecs_deplace", "ecs_deplace"); num("pv_plafond", "pv_plafond");
 $("ve_pilote").oninput = () => { P.ve_pilote = +$("ve_pilote").value; P.ve_non_pilote = Math.min(0.30, 1 - P.ve_pilote); presetActif = null; syncControls(); render(); };
@@ -732,8 +770,9 @@ $("bat_min").onclick = () => {
 function syncControls() {
   $("m_pv").value = P.m_pv; $("m_eol").value = P.m_eol; $("bat_puissance").value = P.bat_puissance; $("ecs_deplace").value = P.ecs_deplace;
   $("pv_plafond").value = P.pv_plafond; $("ve_pilote").value = P.ve_pilote;
-  $("v-pv").textContent = `${fr(P.m_pv * K.Ppv_A, 0)} MW · ${P.m_pv >= 1 ? "+" : ""}${fr((P.m_pv - 1) * 100, 0)} %`;
-  $("v-eol").textContent = `${fr(P.m_eol * K.Peol_A, 0)} MW · ${P.m_eol >= 1 ? "+" : ""}${fr((P.m_eol - 1) * 100, 0)} %`;
+  const ecartParc = f => Math.abs(f - 1) < 1e-9 ? "actuel" : `${f > 1 ? "+" : ""}${fr((f - 1) * 100, 0)} %`;
+  $("v-pv").textContent = `${fr(P.m_pv * K.Ppv_A, 0)} MW · ${ecartParc(P.m_pv)}`;
+  $("v-eol").textContent = `${fr(P.m_eol * K.Peol_A, 0)} MW · ${ecartParc(P.m_eol)}`;
   const E = P.bat_puissance * P.m_pv * K.Ppv_A * P.bat_duree;
   $("v-bat").textContent = `${fr(E, 0)} MWh · ${fr(P.bat_puissance * P.m_pv * K.Ppv_A, 0)} MW`;
   $("v-ecs").textContent = `${fr(P.ecs_deplace * 100, 0)} %`; $("v-ve").textContent = `${fr(P.ve_pilote * 100, 0)} %`;
@@ -765,12 +804,12 @@ function render() {
 const rng = (all, k, f = 100, d = 1) => { const v = all.map(r => r[k] * f); return `${fr(Math.min(...v), d)}–${fr(Math.max(...v), d)}`; };
 function renderOneline(r) {
   const sols = [];
-  const variation = f => { const pct = (f - 1) * 100; return `${pct > 0 ? "+" : pct < 0 ? "−" : ""}${fr(Math.abs(pct), 0)} %`; };
+  const variation = f => { const pct = (f - 1) * 100; return Math.abs(pct) < 1e-9 ? "parc actuel" : `${pct > 0 ? "+" : "−"}${fr(Math.abs(pct), 0)} % par rapport au parc actuel`; };
   if (P.bat_pilotage !== "aucune") sols.push(`batterie ${fr(r.bat_energie_MWh, 0)} MWh (${P.bat_pilotage === "pointe" ? "stocke les excès" : "stocke tout surplus"})`);
   if (P.ecs_deplace > 0) sols.push(`${fr(P.ecs_deplace * 100, 0)} % des ballons à midi`);
   if (P.horizon === "2035" && P.ve_pilote > 0) sols.push(`${fr(P.ve_pilote * 100, 0)} % des VE pilotés`);
   if (P.pv_plafond < 1) sols.push(`injection solaire plafonnée à ${fr(P.pv_plafond * 100, 0)} %`);
-  $("oneline").innerHTML = `<b>Solaire ${fr(P.m_pv * K.Ppv_A, 0)} MW (${variation(P.m_pv)} vs parc actuel)</b>, <b>éolien ${fr(P.m_eol * K.Peol_A, 0)} MW (${variation(P.m_eol)} vs parc actuel)</b>, ${sols.length ? sols.join(", ") : "sans solution de flexibilité"} — ${P.horizon === "2035" ? "consommation 2035 électrifiée" : "consommation actuelle"}, ${moy ? `moyenne des années météo ${MOY_TXT} (courbes : année ${P.annee})` : `météo ${P.annee}`}.`;
+  $("oneline").innerHTML = `<b>Solaire ${fr(P.m_pv * K.Ppv_A, 0)} MW (${variation(P.m_pv)})</b>, <b>éolien ${fr(P.m_eol * K.Peol_A, 0)} MW (${variation(P.m_eol)})</b>, ${sols.length ? sols.join(", ") : "sans solution de flexibilité"} — ${P.horizon === "2035" ? "consommation 2035 électrifiée" : "consommation actuelle"}, ${moy ? `moyenne des années météo ${MOY_TXT} (courbes : année ${P.annee})` : `météo ${P.annee}`}.`;
 }
 // Économie de la batterie (vs le même scénario sans batterie) : gain moyen 2021-2025, VAN, points de couverture gagnés
 function ecoBatterie(r, all) {
@@ -802,7 +841,7 @@ function renderKpis(r, all, eco) {
   // Repère « parc actuel » : solaire et éolien ×1, sans batterie, ballons ni plafond, même année et même horizon
   // (les hypothèses VE de l'horizon 2035 gardent leurs valeurs par défaut).
   const pParc = { ...P, m_pv: 1, m_eol: 1, bat_pilotage: "aucune", ecs_deplace: 0, pv_plafond: 1, ve_pilote: DEF.ve_pilote, ve_non_pilote: DEF.ve_non_pilote };
-  const parc = moy ? moyenneAnnees(META.annees.map(a => sim(pParc, a)), {}) : sim(pParc, P.annee);
+  const parc = moy ? moyenneAnnees(META.annees.map(a => sim(pParc, a)), sim(pParc, P.annee)) : sim(pParc, P.annee);
   const gwh = v => fr(v / 1000, v / 1000 < 10 ? 1 : 0);
   $("kpis-off").innerHTML = "";
   $("kpis").innerHTML = `
@@ -976,9 +1015,10 @@ const BLOCS = [
 const MENU_IDS = BLOCS.flatMap(g => g[1].map(x => x[0]));
 const KPI_IDS = ["k-prod", "k-auto", "k-surplus", "k-deficit","k-ecr", "k-vig", "k-pointes", "k-cout"];
 const ALL_IDS = [...KPI_IDS, ...MENU_IDS];
-let offSet = new Set(), showPostes = true, showDens = false, showOriente = false, sideOpen = !matchMedia("(max-width:900px)").matches, dispOpen = false, infoOpen = null;
-try { const o = JSON.parse(localStorage.getItem("mauges.affichage") || "{}"); offSet = new Set((o.off || []).filter(id => ALL_IDS.includes(id))); if (o.postes === false) showPostes = false; if (o.dens === true) showDens = true; if (o.oriente === true) showOriente = true; if (typeof o.side === "boolean") sideOpen = o.side; if (o.disp === true) dispOpen = true; } catch (e) { /* stockage indisponible : réglages par défaut */ }
-function savePrefs() { try { localStorage.setItem("mauges.affichage", JSON.stringify({ off: [...offSet], postes: showPostes, dens: showDens, oriente: showOriente, side: sideOpen, disp: dispOpen })); } catch (e) { /* ignoré */ } }
+// Première visite : quatre indicateurs affichés, les autres repliés en pastilles sous la grille (rétablis d'un clic).
+let offSet = new Set(["k-surplus", "k-vig", "k-pointes", "k-cout"]), showPostes = true, showDens = false, showOriente = false, sideOpen = !matchMedia("(max-width:900px)").matches, dispOpen = false, infoOpen = null;
+try { const o = JSON.parse(localStorage.getItem("mauges.affichage.2") || "{}"); if (o.off) offSet = new Set(o.off.filter(id => ALL_IDS.includes(id))); if (o.postes === false) showPostes = false; if (o.dens === true) showDens = true; if (o.oriente === true) showOriente = true; if (typeof o.side === "boolean") sideOpen = o.side; if (o.disp === true) dispOpen = true; } catch (e) { /* stockage indisponible : réglages par défaut */ }
+function savePrefs() { try { localStorage.setItem("mauges.affichage.2", JSON.stringify({ off: [...offSet], postes: showPostes, dens: showDens, oriente: showOriente, side: sideOpen, disp: dispOpen })); } catch (e) { /* ignoré */ } }
 function showInfo() {
   for (const card of document.querySelectorAll(".kpi")) { const open = card.id === infoOpen, pop = card.querySelector(".k-pop"), btn = card.querySelector(".k-info");
     if (btn) btn.setAttribute("aria-expanded", open);
@@ -1383,7 +1423,7 @@ $("semaine").oninput = () => renderExpert();
 // ---- vues
 function setVue(v) {
   vue = v;
-  for (const [name, value] of [["elu", "Élu"], ["demo", "Démo"], ["expert", "Expert"]]) {
+  for (const [name, value] of [["elu", "Simulateur"], ["demo", "En 5 étapes"], ["expert", "Expert"]]) {
     for (const id of [`t-${name}`, `tb-${name}`]) {
       const tab = $(id);
       tab.setAttribute("aria-selected", name === v);
@@ -1391,7 +1431,7 @@ function setVue(v) {
     }
   }
   $("v-elu").hidden = v === "expert"; $("v-expert").hidden = v !== "expert";
-  document.body.classList.toggle("demo-on", v === "demo");
+  document.body.classList.toggle("demo-on", v === "demo"); document.body.classList.toggle("vue-expert", v === "expert"); $("intro").hidden = v !== "elu";
   const projOn = document.body.classList.contains("projection");
   if (v === "demo" && moy) { moy = false; P.annee = META.annee_typique; syncControls(); }
   if (v === "demo") { if (oriAvantDemo === null) oriAvantDemo = showOriente; demoStep = 0; if (!projOn) { projAuto = true; setProjection(true); } else demoGo(); }
@@ -1506,6 +1546,18 @@ $("copier-lien").onclick = async () => {
     const t = document.createElement("textarea"); t.value = url; document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e2) { ok = false; } t.remove(); }
   b.textContent = ok ? "Lien copié" : "Copie impossible : copier l'adresse de la page"; setTimeout(() => { b.textContent = "Copier le lien du scénario"; }, 2500);
 };
+// ---- introduction : chiffres calculés par le moteur (moyenne des cinq années), aucun résultat écrit en dur
+(function intro() {
+  const reco = PRESETS.reco_sobre.p, pct = f => fr((f - 1) * 100, 0);
+  const couv = p => META.annees.reduce((t, a) => t + sim({ ...DEF, ...p }, a).couverture_horaire, 0) / META.annees.length * 100;
+  const avant = fr(couv(PRESETS.A.p), 0), apres = fr(couv(reco), 0);
+  $("intro-txt").innerHTML = `Produire plus ne suffit pas : encore faut-il produire au moment où l'on consomme. Avec <b>${pct(reco.m_eol)} % d'éolien et ${pct(reco.m_pv)} % de solaire en plus</b>, et les ballons d'eau chaude chauffés à midi, le territoire couvrirait <b>${apres} %</b> de sa consommation heure par heure, contre ${avant} % aujourd'hui, <b>sans batterie</b>.`;
+  $("intro-v").innerHTML = `${avant} <i>→</i> ${apres}<span class="u">%</span>`;
+  $("intro-r").textContent = `Moyenne des années météo ${MOY_TXT}, calculée par ce simulateur.`;
+  $("intro-demo").onclick = () => setVue("demo");
+  // même lecture que l'introduction : moyenne des cinq années
+  $("intro-reco").onclick = () => { moy = true; P.annee = META.annee_typique; appliquerPreset("reco_sobre"); $("b-resume").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+})();
 lireLien();
 buildForm(); syncControls(); render();
 })();
