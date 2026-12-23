@@ -12,8 +12,8 @@ la batterie, et on voit ce que deviennent la part couverte localement, les surpl
 ballons d'eau chaude chauffés à midi, le taux de couverture (heure par heure) passe de 42 % à 55 % en moyenne sur les
 cinq années, sans batterie, et l'énergie perdue reste sous 5 % chaque année.
 
-**Cadre.** Projet réalisé à trois pour le cours Smart Grids de l'ESIEE Paris, automne 2026. Le simulateur a été
-développé avec l'aide de Claude.
+**Cadre.** Projet réalisé à trois pour le cours Smart Grids de l'ESIEE Paris, automne 2026, animé par deux ingénieurs
+de Sopra Steria. Le simulateur a été développé avec l'aide de Claude.
 
 **Limites.** C'est un exercice de cours. Le volume de consommation est mesuré, mais sa forme horaire est reconstituée
 à partir de données régionales. La production est calée sur le parc local. La vue Expert détaille la méthode, les
