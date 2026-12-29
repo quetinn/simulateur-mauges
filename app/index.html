@@ -332,6 +332,7 @@ body.projection .commune-lbl .cl{font-size:13px}
 .proj-btn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .hl{outline:3px solid var(--seuil);outline-offset:-3px;transition:outline-color .2s}
 .expert-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media (max-width:600px){#traj-paquet button{padding-inline:6px;font-size:12px}}
 .pform{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 18px}
 .pf{display:flex;flex-direction:column;gap:3px}
 .pf label{font-size:13px;font-weight:700}
@@ -482,15 +483,15 @@ body.projection .commune-lbl .cl{font-size:13px}
     <p class="hint" id="traj-note"></p></div>
   <div class="panel card" id="b-tornade"><div class="card-h"><div><h2>Sensibilité des résultats</h2>
       <p>Écart au scénario de référence quand une seule hypothèse prend sa valeur basse ou haute. <span id="torn-sub"></span></p></div>
-    <div class="ctl-row"><div class="seg" id="torn-sc" role="group" aria-label="Scénario de référence"><button data-v="B">B + batterie</button><button data-v="C">C + batterie</button></div>
+    <div class="ctl-row"><div class="seg" id="torn-sc" role="group" aria-label="Scénario de référence"><button data-v="B">Solaire ×2</button><button data-v="C">Solaire ×3, éolien ×1,5</button></div>
       <div class="seg" id="torn-hz" role="group" aria-label="Consommation"><button data-v="actuel">Aujourd'hui</button><button data-v="2035">2035</button></div>
       <div class="seg" id="torn-ind" role="group" aria-label="Indicateur"><button data-v="couverture_horaire">Taux de couverture</button><button data-v="ecretement_part">Écrêtement</button></div></div></div>
     <div class="ec" id="c-tornade" style="height:380px" role="img" aria-label="Tornade : effet de chaque hypothèse sur l'indicateur choisi"></div>
     <div class="legend" id="lg-tornade"></div>
-    <p class="hint">Source : précalcul Python (12_tornade.py), moyennes 2021-2025. Les hypothèses de batterie ne s'appliquent qu'aux scénarios avec batterie.</p></div>
-  <div class="panel card" id="b-hyp"><div class="card-h"><div><h2>Toutes les hypothèses</h2><p>Formulaire généré depuis le schéma des paramètres exporté par Python (valeur, bornes, unité, source). Les valeurs modifiées sont surlignées.</p></div>
+    <p class="hint">Résultats calculés à l'avance, moyennes 2021-2025. Les hypothèses de batterie ne s'appliquent qu'aux scénarios avec batterie.</p></div>
+  <div class="panel card" id="b-hyp"><div class="card-h"><div><h2>Toutes les hypothèses</h2><p>Chaque paramètre du calcul, avec son unité et sa source. Les valeurs modifiées sont surlignées.</p></div>
     <button class="linkbtn" id="reset">Tout réinitialiser</button></div>
-    <div class="pform" id="pform"></div></div>
+    <details class="meth-hyp" id="hyp-det" open><summary><h3>Régler les paramètres un par un</h3></summary><div class="pform" id="pform"></div></details></div>
   <div class="panel card" id="b-methode"><div class="card-h"><div><h2>Méthode et sources</h2><p id="meth-sub"></p></div></div>
     <div class="meth">
       <section><h3>Traitement des données</h3>
@@ -510,7 +511,7 @@ body.projection .commune-lbl .cl{font-size:13px}
           <li>Flexibilités (ballons, VE) placées jour par jour, sans report d'un jour sur l'autre.</li>
           <li>Pompes à chaleur à COP constant.</li>
           <li>Réseau non modélisé au-delà des postes sources ; capacités S3REnR partagées avec les territoires voisins.</li>
-          <li>Économie simplifiée : base officielle (NREL 2025, RTE, CRE), fiche Projet 6 en sensibilité.</li>
+          <li>Économie simplifiée : base officielle (NREL 2025, RTE, CRE), valeurs de l'énoncé du cours en sensibilité.</li>
         </ul></section>
     </div>
     <details class="meth-hyp" open><summary><h3>Hypothèses du simulateur (<span id="meth-n"></span>)</h3></summary>
@@ -528,7 +529,7 @@ body.projection .commune-lbl .cl{font-size:13px}
 </div>
 <div class="foot">
   <span>Outil pédagogique : projet de cours réalisé à trois, ESIEE Paris, 2026, développé avec l'aide de Claude. Moteur de calcul validé sur 135 cas de référence (Python ↔ JavaScript), données horaires 2021-2025 embarquées, fonctionne hors ligne.</span>
-  <span>Sources : ODRÉ, Enedis, RTE Eco2Mix, Météo-France, INSEE, Caparéseau. Économie : NREL 2025, RTE, CRE (Projet 6 en sensibilité).</span>
+  <span>Sources : ODRÉ, Enedis, RTE Eco2Mix, Météo-France, INSEE, Caparéseau. Économie : NREL 2025, RTE, CRE (valeurs de l'énoncé du cours en sensibilité).</span>
   <span>Fond de carte : Esri / OpenStreetMap contributeurs (sélecteur sur la carte), via Leaflet. Contours des communes : IGN/INSEE.</span>
 </div>
 <nav class="bottom-controls" id="bottom-controls" aria-label="Commandes de navigation et année météo (rappel)" hidden inert>
@@ -782,7 +783,7 @@ function syncControls() {
   for (const b of $("bat_pil").children) b.setAttribute("aria-pressed", b.dataset.v === pil);
   for (const b of $("horizon").children) b.setAttribute("aria-pressed", b.dataset.v === P.horizon);
   for (const b of $("saison").children) b.setAttribute("aria-pressed", b.dataset.v === saison);
-  chips.value = presetActif || ""; $("preset_desc").textContent = presetActif ? PRESETS[presetActif].libelle : "Réglages modifiés à la main : aucun scénario prédéfini ne correspond.";
+  chips.value = presetActif || ""; $("preset_desc").textContent = presetActif ? texteClair(PRESETS[presetActif].libelle) : "Réglages modifiés à la main : aucun scénario prédéfini ne correspond.";
   $("ve_pilote").disabled = P.horizon !== "2035";
   $("ve_note").textContent = P.horizon === "2035" ? "Recharge placée sur les surplus solaires (sinon heures creuses)." : "Disponible à l'horizon 2035 (VE en nombre).";
   for (const select of anneeSelects) select.value = moy ? "moy" : P.annee;
@@ -901,8 +902,20 @@ function renderVerdict(r, all, eco) {
   $("verdict").className = "panel verdict " + cls;
   $("verdict").innerHTML = `<span class="ic" aria-hidden="true">${ic}</span><p>${t.map((x, i) => i && !x.startsWith("Mais la batterie") ? `<span class="v-suite">${x}</span>` : x).join(" ")}</p>`; // en Démo : constat + rentabilité seulement
 }
+// Les sources de META citent des documents internes du projet : on les traduit à l'affichage, sans toucher aux données générées.
+function texteClair(t) {
+  return t.replace(/ ?\((?:audit[^)]*|JOURNAL[^)]*)\)/g, "")
+    .replace(/^Fiche : A = 1, B = 2, C = 3$/, "Énoncé du cours : ×1, ×2 ou ×3").replace(/^Fiche : A = B = 1, C = 1,5$/, "Énoncé du cours : ×1 ou ×1,5")
+    .replace(/Fiche(?: Projets? \d(?: et \d)?)? : /g, "Énoncé du cours : ").replace(/fiche Projets? \d(?: et \d)?/g, "énoncé du cours")
+    .replace(/Projet \d : /g, "énoncé du cours : ").replace(/de la fiche/g, "de l'énoncé")
+    .replace(/^Choix groupe/, "Choix de l'équipe").replace(/^Hypothèse groupe — à sourcer$/, "Hypothèse de l'équipe, sans source publiée").replace(/^Hypothèse groupe/, "Hypothèse de l'équipe");
+}
 // ---- graphiques (Apache ECharts)
 const CH = {}, SEL = {};
+// Écran étroit (téléphone) : graphiques redessinés pour tenir en largeur
+const ETROIT = matchMedia("(max-width:600px)");
+ETROIT.addEventListener("change", () => themeRerender());
+if (ETROIT.matches) for (const d of document.querySelectorAll("details.meth-hyp")) d.open = false; // listes longues repliées au départ
 const hexA = (h, a) => { h = (h || "").trim(); const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(h); if (!m) return h; let x = m[1]; if (x.length === 3) x = x.split("").map(c => c + c).join(""); return `rgba(${parseInt(x.slice(0, 2), 16)},${parseInt(x.slice(2, 4), 16)},${parseInt(x.slice(4, 6), 16)},${a})`; };
 const r1 = v => Math.round(v * 10) / 10;
 function cols() { const st = getComputedStyle(document.documentElement), v = n => st.getPropertyValue(n).trim();
@@ -1306,12 +1319,13 @@ function renderTraj() {
   const motif = document.createElement("canvas"); motif.width = motif.height = 7;
   { const g = motif.getContext("2d"); g.strokeStyle = hexA(c.ink, .4); g.lineWidth = 1.2; g.beginPath(); g.moveTo(-1, 8); g.lineTo(8, -1); g.stroke(); }
   const hach = data.filter(d => !d.t.postes_ok_placement).map(d => [d.value[0], d.value[1]]);
-  const opt = { ...ecBase(c), grid: { left: 92, right: 16, top: 16, bottom: 52 },
-    xAxis: { type: "category", data: TRAJ_PV.map(m => `${mult(m)}\n${fr(m * K.Ppv_A, 0)} MW`), name: "Solaire (× parc actuel)", nameLocation: "middle", nameGap: 36, nameTextStyle: axTxt(c), axisLabel: axTxt(c), axisTick: { show: false }, axisLine: { show: false }, splitArea: { show: false } },
-    yAxis: { type: "category", data: TRAJ_EOL.map(m => `${mult(m)} · ${fr(m * K.Peol_A, 0)} MW`), name: "Éolien", nameTextStyle: { ...axTxt(c), align: "right" }, axisLabel: axTxt(c), axisTick: { show: false }, axisLine: { show: false } },
+  const et = ETROIT.matches; // téléphone : cases étroites, donc nombre seul (unité rappelée en légende) et croix au-dessus
+  const opt = { ...ecBase(c), grid: et ? { left: 50, right: 2, top: 8, bottom: 44 } : { left: 92, right: 16, top: 16, bottom: 52 },
+    xAxis: { type: "category", data: TRAJ_PV.map(m => et ? mult(m).slice(1) : `${mult(m)}\n${fr(m * K.Ppv_A, 0)} MW`), name: "Solaire (× parc actuel)", nameLocation: "middle", nameGap: et ? 26 : 36, nameTextStyle: axTxt(c), axisLabel: et ? { ...axTxt(c), fontSize: 11, interval: 0 } : axTxt(c), axisTick: { show: false }, axisLine: { show: false }, splitArea: { show: false } },
+    yAxis: { type: "category", data: TRAJ_EOL.map(m => `${mult(m)}${et ? "\n" : " · "}${fr(m * K.Peol_A, 0)} MW`), name: "Éolien", nameTextStyle: { ...axTxt(c), align: "right" }, axisLabel: axTxt(c), axisTick: { show: false }, axisLine: { show: false } },
     visualMap: { show: false, min: TRAJ_MIN * 100, max: TRAJ_MAX * 100, dimension: 2, inRange: { color: [hexA(c.bocage, .08), c.bocage] } },
     series: [{ type: "heatmap", data, progressive: 0, emphasis: { itemStyle: { borderColor: c.accent, borderWidth: 2 } },
-      label: { show: true, fontFamily: c.font, fontSize: 12 * FS(), formatter: q => `${q.data.t.ecret_max > LIM_ECR + 1e-9 ? "✕ " : ""}${fr(q.data.t.couv_h * 100, 0)} %` } },
+      label: { show: true, fontFamily: c.font, fontSize: 12 * FS(), formatter: q => `${q.data.t.ecret_max > LIM_ECR + 1e-9 ? (et ? "✕\n" : "✕ ") : ""}${fr(q.data.t.couv_h * 100, 0)}${et ? "" : " %"}` } },
       { type: "custom", data: hach, silent: true, z: 3, tooltip: { show: false },
         renderItem: (pr, api) => { const p = api.coord([api.value(0), api.value(1)]), sz = api.size([1, 1]);
           return { type: "rect", shape: { x: p[0] - sz[0] / 2 + 1, y: p[1] - sz[1] / 2 + 1, width: sz[0] - 2, height: sz[1] - 2 }, style: { fill: { image: motif, repeat: "repeat" } } }; } }] };
@@ -1319,13 +1333,13 @@ function renderTraj() {
     return `<b>Solaire ${mult(t.m_pv)} (${fr(t.m_pv * K.Ppv_A, 0)} MW) · éolien ${mult(t.m_eol)} (${fr(t.m_eol * K.Peol_A, 0)} MW)</b><br>taux de couverture ${fr(t.couv_h * 100)} % (moyenne 2021-2025)<br>écrêtement ${fr(t.ecret * 100)} % · pire année ${fr(t.ecret_max * 100)} %${t.ecret_max > LIM_ECR + 1e-9 ? " ✕ au-delà de 5 %" : " ✓"}${t.paquet.includes("batterie") ? `<br>batterie ${t.bat_MWh != null ? `${fr(t.bat_MWh, 0)} MWh, VAN ${fr(t.van_MEUR, 0)} M€` : "introuvable même à 2 × Ppv"}` : ""}<br>${fr(t.ajout_MW, 0)} MW à raccorder : ${t.postes_ok_placement ? "tient dans les capacités restantes des postes" : "dépasse les capacités restantes des postes (hachuré)"}`; } };
   drawChart("c-traj", opt);
   const c0 = CH["c-traj"]; if (c0 && c0.chart && !c0.clic) { c0.clic = true; c0.chart.on("click", q => { if (!q.data || !q.data.t) return; P = paramsTraj(q.data.t); presetActif = null; syncControls(); render(); }); }
-  $("lg-traj").innerHTML = `<span><i class="a" style="width:56px;background:linear-gradient(90deg,${hexA(c.bocage, .08)},${c.bocage})"></i>${fr(TRAJ_MIN * 100, 0)} à ${fr(TRAJ_MAX * 100, 0)} %</span><span>✕ écrêtement au-delà de 5 % au moins une année</span><span><i class="a" style="background:repeating-linear-gradient(-45deg,${hexA(c.ink, .35)} 0 1px,transparent 1px 5px);border:1px solid var(--line)"></i>ajout au-delà des capacités restantes des postes</span><span><i class="a" style="background:transparent;box-shadow:inset 0 0 0 2px var(--ink)"></i>scénario affiché</span>`;
+  $("lg-traj").innerHTML = `${et ? "<span>Dans les cases : taux de couverture, en %. À gauche : éolien.</span>" : ""}<span><i class="a" style="width:56px;background:linear-gradient(90deg,${hexA(c.bocage, .08)},${c.bocage})"></i>${fr(TRAJ_MIN * 100, 0)} à ${fr(TRAJ_MAX * 100, 0)} %</span><span>✕ écrêtement au-delà de 5 % au moins une année</span><span><i class="a" style="background:repeating-linear-gradient(-45deg,${hexA(c.ink, .35)} 0 1px,transparent 1px 5px);border:1px solid var(--line)"></i>ajout au-delà des capacités restantes des postes</span><span><i class="a" style="background:transparent;box-shadow:inset 0 0 0 2px var(--ink)"></i>scénario affiché</span>`;
   $("traj-note").textContent = (surGrille ? "" : "Le scénario affiché n'est pas sur cette grille (autre paquet, horizon ou réglage intermédiaire). ") +
-    (traj.paquet.includes("batterie") ? "Batterie : taille minimale pour tenir 5 % chaque année, pilotage « seulement les excès ». " : "") + "Un clic applique le scénario avec les autres hypothèses à leur valeur par défaut. Source : précalcul Python (13_trajectoire.py).";
+    (traj.paquet.includes("batterie") ? "Batterie : taille minimale pour tenir 5 % chaque année, pilotage « seulement les excès ». " : "") + "Un clic applique le scénario avec les autres hypothèses à leur valeur par défaut. Résultats calculés à l'avance.";
 }
 for (const [id, k] of [["traj-paquet", "paquet"], ["traj-hz", "hz"]]) for (const b of $(id).children) b.onclick = () => { traj[k] = b.dataset.v; renderTraj(); };
 // ---- sensibilité (tornade, précalcul Python) : écart au scénario de référence quand une hypothèse varie seule
-const TORN = PRECALC.tornade, TORN_NOM = { B: "B + batterie (seulement les excès)", C: "C + batterie (seulement les excès)" };
+const TORN = PRECALC.tornade, TORN_NOM = { B: "solaire ×2 + batterie (seulement les excès)", C: "solaire ×3, éolien ×1,5 + batterie (seulement les excès)" };
 let torn = { sc: "B", hz: "actuel", ind: "couverture_horaire" };
 function renderTornade() {
   for (const [id, k] of [["torn-sc", "sc"], ["torn-hz", "hz"], ["torn-ind", "ind"]]) for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === torn[k]);
@@ -1333,18 +1347,20 @@ function renderTornade() {
     .map(t => ({ t, bas: (t[k + "_bas"] - t[k + "_ref"]) * 100, haut: (t[k + "_haut"] - t[k + "_ref"]) * 100 }))
     .sort((a, b) => Math.max(Math.abs(a.bas), Math.abs(a.haut)) - Math.max(Math.abs(b.bas), Math.abs(b.haut)));
   const ref = rows.length ? rows[0].t[k + "_ref"] * 100 : 0, nomInd = k === "couverture_horaire" ? "taux de couverture" : "écrêtement";
-  const dec = k === "couverture_horaire" ? 1 : 2, m = Math.max(0.01, ...rows.map(o => Math.max(Math.abs(o.bas), Math.abs(o.haut)))) * 1.35;
+  const dec = k === "couverture_horaire" ? 1 : 2, m = Math.max(0.01, ...rows.map(o => Math.max(Math.abs(o.bas), Math.abs(o.haut)))) * (ETROIT.matches ? 1.6 : 1.35);
   const pts = v => `${v >= 0 ? "+" : "−"}${fr(Math.abs(v), dec)} pt`;
-  const bar = (name, key, color) => ({ name, type: "bar", data: rows.map(o => +o[key].toFixed(dec + 1)), barGap: "15%", barCategoryGap: "32%", itemStyle: { color, borderRadius: 1 },
+  const bar = (name, key, color) => ({ name, type: "bar", data: rows.map(o => +o[key].toFixed(dec + 1)), barGap: "15%", barCategoryGap: et ? "58%" : "32%", itemStyle: { color, borderRadius: 1 },
     label: { show: true, position: "outside", formatter: q => Math.abs(q.value) >= 0.5 * 10 ** -dec ? pts(q.value) : "", color: c.ink2, fontSize: 11 * FS(), fontFamily: c.font }, emphasis: { disabled: true } });
-  const opt = { ...ecBase(c), legend: { show: false }, grid: { left: 16, right: 56, top: 8, bottom: 30, containLabel: true },
-    xAxis: { type: "value", name: `écart de ${nomInd} (points)`, nameLocation: "middle", nameGap: 24, nameTextStyle: axTxt(c), min: -m, max: m, axisLabel: { ...axTxt(c), formatter: v => (v > 0 ? "+" : v < 0 ? "−" : "") + fr(Math.abs(v), m < 0.4 ? 2 : m < 3 ? 1 : 0) }, splitLine: { lineStyle: { color: c.line2 } } },
-    yAxis: { type: "category", data: rows.map(o => o.t.facteur), axisTick: { show: false }, axisLine: { lineStyle: { color: c.ink } }, axisLabel: { ...axTxt(c), width: 290, overflow: "break" } },
+  const et = ETROIT.matches; // téléphone : libellé au-dessus des barres, qui prennent toute la largeur
+  const opt = { ...ecBase(c), legend: { show: false }, grid: et ? { left: 4, right: 4, top: 14, bottom: 44 } : { left: 16, right: 56, top: 8, bottom: 30, containLabel: true },
+    xAxis: { type: "value", name: `écart de ${nomInd} (points)`, nameLocation: "middle", nameGap: 24, nameTextStyle: axTxt(c), min: -m, max: m, axisLabel: { ...axTxt(c), showMinLabel: !et, showMaxLabel: !et, formatter: v => (v > 0 ? "+" : v < 0 ? "−" : "") + fr(Math.abs(v), m < 0.4 ? 2 : m < 3 ? 1 : 0) }, splitLine: { lineStyle: { color: c.line2 } } },
+    yAxis: { type: "category", data: rows.map(o => o.t.facteur), axisTick: { show: false }, axisLine: { show: !et, lineStyle: { color: c.ink } },
+      axisLabel: et ? { ...axTxt(c), inside: true, margin: 0, align: "left", verticalAlign: "bottom", padding: [0, 0, 16, 0] } : { ...axTxt(c), width: 290, overflow: "break" } },
     series: [bar("valeur basse", "bas", hexA(c.ink3, .6)), bar("valeur haute", "haut", c.accent)] };
   opt.tooltip.axisPointer = { type: "shadow", shadowStyle: { color: hexA(c.ink3, .1) } };
   opt.tooltip.formatter = ps => { const o = rows[ps[0].dataIndex], t = o.t, v = x => fr(x * 100, k === "couverture_horaire" ? 1 : 2);
     return `<b>${t.facteur}</b><br>valeur basse : ${v(t[k + "_bas"])} % (${pts(o.bas)})<br>valeur haute : ${v(t[k + "_haut"])} % (${pts(o.haut)})<br>référence : ${v(t[k + "_ref"])} %`; };
-  drawChart("c-tornade", opt, 70 + rows.length * 34 * FS());
+  drawChart("c-tornade", opt, 70 + rows.length * (et ? 58 : 34) * FS());
   $("torn-sub").textContent = `Référence : ${TORN_NOM[torn.sc]}, ${torn.hz === "2035" ? "consommation 2035" : "consommation actuelle"} — ${nomInd} ${fr(ref, k === "couverture_horaire" ? 1 : 2)} % (moyenne 2021-2025).`;
   $("lg-tornade").innerHTML = `<span><i class="a" style="background:var(--ink-3);opacity:.6"></i>valeur basse (premier terme du libellé)</span><span><i class="a" style="background:var(--accent)"></i>valeur haute (second terme)</span>`;
 }
@@ -1355,10 +1371,10 @@ function buildMethode(grp) {
   let h = `<thead><tr><th>Hypothèse</th><th style="text-align:right">Valeur par défaut</th><th>Unité</th><th>Source</th></tr></thead><tbody>`, cur = "";
   for (const v of Object.values(META.parametres)) {
     if (v.groupe !== cur) { cur = v.groupe; h += `<tr><th colspan="4" scope="colgroup">${grp[cur] || cur}</th></tr>`; }
-    h += `<tr><td>${v.libelle}</td><td class="num">${val(v)}</td><td class="mono">${v.unite || ""}</td><td>${v.source}</td></tr>`;
+    h += `<tr><td>${v.libelle}</td><td class="num">${val(v)}</td><td class="mono">${v.unite || ""}</td><td>${texteClair(v.source)}</td></tr>`;
   }
   $("t-hyp").innerHTML = h + "</tbody>"; $("meth-n").textContent = `${Object.keys(META.parametres).length} paramètres`;
-  $("meth-sub").textContent = `Données du ${new Date(META.version_donnees).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, années météo ${META.annees[0]}-${META.annees[META.annees.length - 1]}. Détail : donnees/JOURNAL_METHODE.md et donnees/SOURCES.md du projet.`;
+  $("meth-sub").textContent = `Données du ${new Date(META.version_donnees).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}, années météo ${META.annees[0]}-${META.annees[META.annees.length - 1]}.`;
 }
 // ---- export : CSV au format tableur français (séparateur « ; », virgule décimale, BOM UTF-8) et JSON des paramètres
 function telecharger(nom, contenu, type) {
@@ -1409,7 +1425,7 @@ function buildForm() {
     if (v.groupe !== cur) { cur = v.groupe; h += `<div class="grp label">${grp[cur] || cur}</div>`; }
     if (k === "annee") continue;
     const ctrl = v.choix ? `<select id="pf-${k}">${v.choix.map(c => `<option>${c}</option>`).join("")}</select>` : `<input type="number" id="pf-${k}" min="${v.min}" max="${v.max}" step="${v.pas}">`;
-    h += `<div class="pf"><label for="pf-${k}">${v.libelle}</label><div class="in">${ctrl}<span class="u">${v.unite || ""}</span></div><small>${v.source}</small></div>`;
+    h += `<div class="pf"><label for="pf-${k}">${v.libelle}</label><div class="in">${ctrl}<span class="u">${v.unite || ""}</span></div><small>${texteClair(v.source)}</small></div>`;
   }
   $("pform").innerHTML = h; buildMethode(grp);
   $("pf-prix_achat").closest(".pf").insertAdjacentHTML("beforeend", `<div id="pf-prix-seg"></div>`);
